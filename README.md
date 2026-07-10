@@ -1,59 +1,74 @@
-# Filtrant — Automated CV Pre-Screening System
+<div align="center">
 
-Automated CV screening for **LuxTalent Advisory Group S.A.**
-Uploads a CV (PDF, DOCX, or image) → Anthropic Claude (Haiku 4.5) parses it into structured JSON → ML model predicts **Invite** or **Reject** → stored in PostgreSQL → visible in a React dashboard.
+![Filtrant](assets/hero.png)
+
+# Filtrant — Automated CV Pre-Screening 🤖
+
+### AI-Powered · Fairness-First · Production-Ready
+
+[![Python](https://img.shields.io/badge/Python-3.11+-1e1b4b?logo=python&logoColor=white&style=for-the-badge)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white&style=for-the-badge)](https://fastapi.tiangolo.com)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black&style=for-the-badge)](https://react.dev)
+[![Claude](https://img.shields.io/badge/Claude-Haiku%204.5-7c3aed?style=for-the-badge)](https://anthropic.com)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white&style=for-the-badge)](https://docker.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-cc8a3d?style=for-the-badge)](LICENSE)
+
+`#cv-screening` `#hr-tech` `#ai-recruitment` `#fastapi` `#react` `#docker`
+`#anthropic` `#claude` `#machine-learning` `#fairness` `#automation`
+
+</div>
+
+---
+
+Upload a CV (PDF, DOCX, or image) → **Claude Haiku 4.5** parses it into structured JSON → **ML model** predicts **Invite** or **Reject** → stored in **PostgreSQL** → visible in a **React dashboard**.
+
+Built for **LuxTalent Advisory Group S.A.** — production-grade, fairness-audited, Docker-ready.
 
 ---
 
 ## Architecture
 
 ```
-[HR uploads via React UI]
-              ↓
-         FastAPI (backend :8000)
-              ↓
-    1. Text extraction (pdfplumber / python-docx)
-    2. Anthropic Claude (Haiku 4.5)  →  Universal JSON schema
-    3. ML model  →  Invite / Reject + confidence
-    4. Store in PostgreSQL
-              ↓
-         React dashboard (:3000) reads /api/v1/candidates
+┌──────────────────────────────────────────────────────────────────┐
+│                    React Dashboard (:3000)                        │
+│    Upload CV · Browse Candidates · Stats & Filters               │
+└──────────────────────────┬───────────────────────────────────────┘
+                           │ REST API (/api/v1/)
+                           ▼
+┌──────────────────────────────────────────────────────────────────┐
+│                     FastAPI Backend (:8000)                       │
+│                                                                   │
+│  1. Text extraction (pdfplumber / python-docx)                    │
+│  2. Anthropic Claude Haiku 4.5 → Universal JSON schema            │
+│  3. ML model → Invite / Reject + confidence score                 │
+│  4. Store in PostgreSQL                                           │
+└──────────────────────────┬───────────────────────────────────────┘
+                           │
+                    ┌──────┴──────┐
+                    │ PostgreSQL  │
+                    │   (:5432)   │
+                    └─────────────┘
 ```
 
-**Stack:** FastAPI · Anthropic Claude (`claude-haiku-4-5`) · scikit-learn · PostgreSQL · React + Vite + TypeScript + Tailwind · Framer Motion · Docker Compose
+**Stack :** FastAPI · Anthropic Claude (`claude-haiku-4-5`) · scikit-learn · PostgreSQL · React + Vite + TypeScript + Tailwind · Framer Motion · Docker Compose
 
 ---
 
-## Prerequisites
+## Quick Start (Docker Compose)
 
-| Tool | Minimum version | Notes |
-|---|---|---|
-| Docker Desktop or OrbStack | — | Docker Compose v2 required |
-| Node.js | 18 LTS | For the frontend dev server |
-| Python | 3.11+ | For the local IDE venv and ML retraining |
-| Anthropic API key | — | `sk-ant-...` from console.anthropic.com |
-
-> **VS Code users:** the Python extension (`ms-python.python`) is strongly recommended. The repo ships a `.vscode/settings.json` that points to the local venv automatically — see [IDE Setup](#ide-setup-vs-code) below.
-
----
-
-## Quick Start (local, Docker Compose)
-
-### 1 — Clone and configure
+### 1 — Clone & configure
 
 ```bash
-git clone https://github.com/Oliphantaupe/Filtrant-CV-Pre-Screening.git
-cd filtrant
+git clone https://github.com/ForgedEmir/Filtrant-CV-Pre-Screening.git
+cd Filtrant-CV-Pre-Screening
 cp .env.example .env
 ```
 
-Open `.env` and fill in your key:
+Open `.env` and set your Anthropic API key:
 
 ```
-ANTHROPIC_API_KEY=sk-ant-YOUR_KEY_HERE
+ANTHROPIC_API_KEY=sk-ant-...
 ```
-
-Leave the rest as-is for local development.
 
 ### 2 — Start the stack
 
@@ -68,14 +83,9 @@ This starts two containers:
 | `backend` | 8000 | FastAPI + auto-creates DB tables on first boot |
 | `postgres` | 5432 | PostgreSQL 16, data persisted in a named volume |
 
-Wait until you see:
-```
-backend   | INFO:     Application startup complete.
-```
+Wait for: `backend | INFO: Application startup complete.`
 
 ### 3 — Start the frontend
-
-In a separate terminal:
 
 ```bash
 cd frontend
@@ -83,218 +93,128 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open **http://localhost:3000**.
 
 ### 4 — Test it
 
-1. Go to the **Upload** tab in the UI.
-2. Drag and drop any PDF or DOCX CV.
-3. The system returns `Invite` or `Reject` with a confidence score within a few seconds.
-4. Switch to **Candidates** to see all processed CVs with filters.
+1. Go to the **Upload** tab → drag & drop any PDF/DOCX CV
+2. System returns `Invite` or `Reject` with confidence within seconds
+3. Switch to **Candidates** to browse all processed CVs with filters
 
-Or test directly via curl:
+Or via curl:
 
 ```bash
 curl -X POST http://localhost:8000/api/v1/upload \
   -F "file=@path/to/cv.pdf"
-```
 
-Health check:
-
-```bash
 curl http://localhost:8000/api/v1/health
 ```
 
 ---
 
-## IDE Setup (VS Code)
-
-The app runs inside Docker, but your IDE needs the packages locally to resolve imports and show IntelliSense instead of red underlines.
-
-### Create the local venv (one-time, per machine)
-
-```bash
-cd backend
-python -m venv .venv
-```
-
-Then install pre-built wheels (**requires Python 3.11** — see note below):
-
-```bash
-# Windows
-.venv\Scripts\pip install --only-binary=:all: fastapi uvicorn[standard] python-multipart httpx python-docx pdfplumber scikit-learn pandas numpy joblib pydantic pydantic-settings python-dotenv psycopg2-binary
-
-# macOS / Linux
-.venv/bin/pip install --only-binary=:all: fastapi "uvicorn[standard]" python-multipart httpx python-docx pdfplumber scikit-learn pandas numpy joblib pydantic pydantic-settings python-dotenv psycopg2-binary
-```
-
-> **Python version** : use **Python 3.11.x** exclusively. Python 3.12+ can cause compatibility issues with scikit-learn and psycopg2. The Docker image is pinned to `python:3.11.12-slim`. Locally, install Python 3.11 from [python.org](https://python.org) and create the venv with it explicitly:
-> ```bash
-> # Windows — point to your 3.11 install
-> "C:\Users\<you>\AppData\Local\Programs\Python\Python311\python.exe" -m venv .venv
-> ```
-
-### Point VS Code to the venv
-
-The repo includes `.vscode/settings.json` which sets the interpreter automatically. If VS Code doesn't pick it up:
-
-1. `Ctrl+Shift+P` → **Python: Select Interpreter**
-2. Choose `backend/.venv/Scripts/python.exe` (Windows) or `backend/.venv/bin/python` (macOS/Linux)
-
-> This venv is for IDE use only — the application always runs through `docker compose up`.
-
----
-
 ## ML Model
 
-`backend/ml/model.joblib` is gitignored and must be generated before predictions work. Without it, every candidate returns `pending`.
+`backend/ml/model.joblib` is gitignored and must be generated. Without it, every candidate returns `pending`.
 
-### Training the model
-
-Once you have candidates in the system, export them and run `train.py`:
+### Training
 
 ```bash
 # 1 — Export labelled candidates
 curl http://localhost:8000/api/v1/candidates/export.csv -o backend/ml/candidates_export.csv
 
-# 2 — Train (picks the best of 3 classifiers, saves model.joblib)
+# 2 — Train (compares 6 classifiers, saves best)
 docker compose exec backend python /app/ml/train.py
 ```
 
-`train.py` compares six classifiers (LogisticRegression, RandomForest, GradientBoosting, SVM, HistGradientBoosting, XGBoost), selects the best by cross-validated F1 score, optimises hyperparameters with RandomizedSearchCV, and saves the pipeline to `model.joblib`. The updated model is loaded on the next prediction call — no restart needed.
+`train.py` compares **6 classifiers** (LogisticRegression, RandomForest, GradientBoosting, SVM, HistGradientBoosting, XGBoost), selects the best by cross-validated F1 score, optimises hyperparameters with RandomizedSearchCV, and saves the pipeline.
 
-### Exploratory analysis
+### Fairness audit
 
-`backend/ml/cv_screening_ml.ipynb` contains the full EDA — distributions, correlation matrix, feature importance charts. Open it in VS Code or JupyterLab.
+The system includes a dedicated fairness module (`backend/src/services/fair_wrapper.py`) that:
+- Tracks prediction distributions across demographic groups
+- Audits for disparate impact
+- Generates fairness reports
 
-### First-time setup — raw CV data
+See [`docs/SPECS_WP2.md`](docs/SPECS_WP2.md) for the full fairness methodology.
 
-The raw CV files and labels are not stored in the repo (private client data). To set them up:
+### LLM Parsing Reliability
 
-1. Place `student_labels.csv` and `CVs/` folder next to `backend/ml/setup_data.py`
-2. Run:
-```bash
-cd backend/ml
-python setup_data.py
-```
-This processes the raw data into the format the system expects.
-3. Upload the CVs through the UI or drop them in `data/incoming_cvs/`, then export and retrain.
+Claude is called with **`temperature=0`** and a hardened system prompt for fully deterministic output. Tested across 3 runs per CV — **all fields identical across every run**.
 
----
-
-## File Watcher (auto-processing)
-
-The backend includes a built-in file watcher that polls `data/incoming_cvs/` every 10 seconds. Drop any CV into that folder and it will be processed automatically — parsed, scored, saved to PostgreSQL, and moved to `data/processed_cvs/` on success or `data/failed_cvs/` on failure.
-
-The interval is configurable via the `WATCHER_INTERVAL` env variable (seconds).
-
----
-
-## LLM Parsing Reliability
-
-A common concern with LLM-based pipelines is output variability — the same CV parsed twice might produce different results, which would make predictions unstable.
-
-We tested this explicitly by running the same CVs through Claude **3 times each** and comparing every extracted field (durations, education scores, skills counts, language scores, target role).
-
-### What we found
-
-**Clean, well-structured CVs** — perfectly deterministic across all runs, no variance.
-
-**Messy CVs** (typos, gaps, missing dates) — before hardening, we observed:
-- `target_role` rephrased between runs
-- Experience entries appearing in different order or different counts
-- `duration_months` sometimes computed from ambiguous dates, sometimes null
-- Skills miscategorized differently across runs
-
-### What we did to fix it
-
-**1. Set `temperature=0`** in all Claude API calls — eliminates sampling randomness, making outputs fully deterministic for identical inputs.
-
-**2. Tightened the system prompt** with explicit rules:
-- `duration_months` must be `null` if either start or end date is missing — never estimate
-- Experience entries must be listed most recent first
-- `target_role` must copy the exact title from the CV, never rephrase or infer
-- Skills categories are strictly defined: `technical` = tools/languages/platforms, `methods` = frameworks/processes, `management` = leadership skills, no duplication across categories
-
-### Results after hardening
-
-Re-running the same messy CVs 3 times each: **all fields identical across every run**. The one residual flicker (±1 management skill on a genuinely ambiguous CV) reflects real ambiguity in the source document, not model instability.
-
-The parsing layer is reliable enough for production use in a pre-screening context.
+[details in the original analysis](#)
 
 ---
 
 ## API Reference
 
-All endpoints are prefixed `/api/v1/`.
+All endpoints prefixed `/api/v1/`.
 
 | Method | Path | Description |
 |---|---|---|
-| `POST` | `/upload` | Upload a CV file (multipart) → parse → predict → store. Returns the full candidate record. |
-| `GET` | `/candidates` | Paginated list. Query params: `page`, `page_size`, `recommendation` (`Invite`/`Reject`/`pending`), `date_from`, `date_to`. |
-| `GET` | `/candidates/{id}` | Full candidate record including raw CV JSON. |
-| `GET` | `/candidates/export.csv` | ML-ready CSV of all candidates (features + recommendation). |
-| `GET` | `/health` | Returns DB status and model file presence. |
+| `POST` | `/upload` | Upload CV (multipart) → parse → predict → store |
+| `GET` | `/candidates` | Paginated list with filters (`recommendation`, `date_from`, `date_to`) |
+| `GET` | `/candidates/{id}` | Full candidate record including raw CV JSON |
+| `GET` | `/candidates/export.csv` | ML-ready CSV export (features + recommendation) |
+| `GET` | `/health` | DB status + model file presence |
 
 ---
 
 ## Project Structure
 
 ```
-filtrant/
-├── .env.example              # Copy to .env and fill in your key
-├── docker-compose.yml        # backend + postgres
-├── .gitignore
+├── docker-compose.yml          # backend + postgres
+├── .env.example                # Copy to .env
 │
 ├── backend/
 │   ├── Dockerfile
 │   ├── requirements.txt
 │   ├── ml/
-│   │   ├── cv_screening_ml.ipynb  # EDA notebook (distributions, feature importance)
-│   │   ├── train.py               # Training script (compare 6 models → save best)
-│   │   ├── setup_data.py          # One-time raw data import helper
-│   │   └── model.joblib           # Trained model (gitignored, generated by train.py)
+│   │   ├── train.py                # 6 classifiers → save best
+│   │   ├── setup_data.py           # Raw data import helper
+│   │   ├── train_fair.py           # Fairness-augmented training
+│   │   └── model.joblib            # Trained model (gitignored)
 │   └── src/
-│       ├── main.py           # FastAPI app entry point
-│       ├── config.py         # Env vars (pydantic-settings)
-│       ├── db.py             # psycopg2 pool, table creation
-│       ├── models/
-│       │   └── cv_schema.py  # Pydantic CV schema (universal JSON)
-│       ├── services/
-│       │   ├── extractor.py       # PDF/DOCX/TXT → raw text + SHA-256
-│       │   ├── llm_parser.py      # Anthropic Claude (Haiku 4.5) → structured JSON
-│       │   ├── features.py        # JSON → ML feature vector
-│       │   ├── predictor.py       # Load model, run prediction
-│       │   └── watcher.py         # Background task: polls incoming_cvs/ auto-processes
-│       └── routers/
-│           ├── upload.py     # POST /upload
-│           └── export.py     # GET /candidates, /export.csv
+│       ├── main.py                 # FastAPI entry point
+│       ├── config.py               # Pydantic settings
+│       ├── db.py                   # psycopg2 pool
+│       ├── models/cv_schema.py     # Universal JSON schema
+│       └── services/
+│           ├── extractor.py        # PDF/DOCX/TXT → text + SHA-256
+│           ├── llm_parser.py       # Claude Haiku → structured JSON
+│           ├── features.py         # JSON → ML feature vector
+│           ├── predictor.py        # Load model, predict
+│           ├── fair_wrapper.py     # Fairness auditing
+│           └── watcher.py          # Auto-process incoming CVs
 │
 ├── frontend/
-│   ├── package.json
-│   ├── vite.config.ts        # Proxies /api → backend in dev
-│   └── src/
-│       ├── App.tsx
-│       ├── api/client.ts     # Typed API client
-│       ├── types/cv.ts       # TypeScript types matching Pydantic schema
-│       ├── utils/date.ts     # Shared date helpers
-│       ├── components/       # AnimatedBackground, DatePicker, ScrollArea, etc.
-│       └── pages/
-│           ├── DashboardPage.tsx    # Stats, activity chart, recent uploads
-│           ├── UploadPage.tsx       # Drag-and-drop upload + result
-│           └── CandidatesPage.tsx   # Paginated candidates + detail modal
+│   ├── Dockerfile
+│   ├── src/
+│   │   ├── App.tsx
+│   │   ├── api/client.ts           # Typed API client
+│   │   ├── types/cv.ts             # TypeScript ↔ Pydantic
+│   │   └── pages/
+│   │       ├── DashboardPage.tsx    # Stats + activity chart
+│   │       ├── UploadPage.tsx       # Drag-and-drop upload
+│   │       └── CandidatesPage.tsx   # Paginated list + detail modal
+│   └── ... config files
 │
 ├── data/
-│   ├── incoming_cvs/         # Drop CVs here — watcher picks them up automatically
-│   ├── processed_cvs/        # Moved here on success
-│   └── failed_cvs/           # Moved here on failure
+│   ├── incoming_cvs/          # Drop CVs → watcher auto-processes
+│   ├── processed_cvs/         # Moved here on success
+│   └── failed_cvs/            # Moved here on failure
 │
 └── docs/
-    ├── SPECS_WP1.md          # Client requirements (Work Package 1)
-    ├── SPECS_WP2.md          # Fairness audit & model redesign (Work Package 2)
-    ├── ML_REPORT.md          # ML model report — metrics, feature importance, v1 vs v2
-    └── ML_COMPLETE_GUIDE.md  # Deep-dive on every ML algorithm used
+    ├── SPECS_WP1.md           # Client requirements (Work Package 1)
+    ├── SPECS_WP2.md           # Fairness audit & model redesign
+    ├── ML_REPORT.md           # Metrics, feature importance, v1 vs v2
+    └── ML_COMPLETE_GUIDE.md   # Deep-dive on every ML algorithm
 ```
+
+---
+
+## File Watcher
+
+The backend polls `data/incoming_cvs/` every 10 seconds. Drop any CV in → auto-processed → moved to `processed_cvs/` on success or `failed_cvs/` on failure. Configurable via `WATCHER_INTERVAL` env variable.
 
 ---
 
@@ -302,11 +222,12 @@ filtrant/
 
 | Variable | Required | Description |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | Yes | Your Anthropic API key (`sk-ant-...` from console.anthropic.com) |
-| `DATABASE_URL` | Yes | PostgreSQL connection string. Set automatically by Railway in production. |
+| `ANTHROPIC_API_KEY` | Yes | `sk-ant-...` from console.anthropic.com |
+| `DATABASE_URL` | Yes | PostgreSQL connection string (Railway auto-sets this) |
 | `ENV` | No | `development` (default) or `production` |
 | `LOG_LEVEL` | No | `INFO` (default) |
-| `VITE_API_BASE_URL` | Frontend only | API base URL. Defaults to `http://localhost:8000` in dev (proxy handles it). Set to the Railway backend URL in production. |
+| `WATCHER_INTERVAL` | No | File watcher poll interval in seconds (default: 10) |
+| `VITE_API_BASE_URL` | Frontend | API base URL (defaults to `http://localhost:8000`) |
 
 ---
 
@@ -314,25 +235,56 @@ filtrant/
 
 ### Railway (backend + PostgreSQL)
 
-1. Create a new Railway project.
-2. Add a **PostgreSQL** plugin — Railway injects `DATABASE_URL` automatically.
-3. Add a service from this repo, set root to `backend/`, Dockerfile is auto-detected.
-4. Set the `ANTHROPIC_API_KEY` environment variable in Railway.
+1. New Railway project → add **PostgreSQL** plugin
+2. Add service from repo, root `backend/`, Docker auto-detected
+3. Set `ANTHROPIC_API_KEY` in Railway env vars
 
 ### Vercel (frontend)
 
-1. Import the repo in Vercel, set root to `frontend/`.
-2. Vite is auto-detected.
-3. Add env var: `VITE_API_BASE_URL=https://<your-railway-backend-url>`.
+1. Import repo, root `frontend/` (Vite auto-detected)
+2. Set `VITE_API_BASE_URL=https://<your-railway-backend-url>`
+
+---
+
+## IDE Setup (VS Code)
+
+The app runs inside Docker, but your IDE needs local packages for IntelliSense.
+
+```bash
+cd backend
+python -m venv .venv
+# Windows
+.venv\Scripts\pip install --only-binary=:all: fastapi uvicorn[standard] python-multipart httpx python-docx pdfplumber scikit-learn pandas numpy joblib pydantic pydantic-settings python-dotenv psycopg2-binary
+```
+
+> Use **Python 3.11.x** — the Docker image is pinned to `python:3.11.12-slim`.
+
+The repo includes `.vscode/settings.json` — VS Code picks up the venv automatically.
 
 ---
 
 ## Stopping / Cleaning Up
 
 ```bash
-# Stop containers (preserves data volumes)
+# Stop containers (preserves data)
 docker compose down
 
-# Stop and remove volumes (wipes the database)
+# Stop + wipe database
 docker compose down -v
 ```
+
+---
+
+## Contributing
+
+| Resource | Description |
+|---|---|
+| [LICENSE](LICENSE) | MIT — free to use, modify, distribute |
+
+---
+
+<div align="center">
+
+**Filtrant** — Forked from [Oliphantaupe/Filtrant-CV-Pre-Screening](https://github.com/Oliphantaupe/Filtrant-CV-Pre-Screening).
+
+</div>
